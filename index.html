@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KOMBI 140 – Hausrundgang</title>
+<meta name="claude:search" content="Begehbarer 3D-Rundgang durch ein möbliertes Einfamilienhaus mit Keller, zwei Geschossen, Balkon, Garten, Pool und Gartensauna. Man geht per Klick, Taste oder Touch durch die Räume, wechselt Stockwerke über die Stiege, misst Abstände und blendet Möbel aus. Virtuelle Hausbesichtigung mit Grundriss-Minikarte.">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="bild" tabindex="0" aria-label="3D-Ansicht des Hauses"></canvas>
+<div id="pano" hidden><div></div></div>
+<div id="blende"></div>
+<header id="ort"><b></b><span></span></header>
+<button id="menue" type="button" aria-label="Räume anzeigen"><i></i></button>
+<nav id="leiste" aria-label="Räume">
+  <div id="geschosse" role="tablist" aria-label="Geschoss"></div>
+  <div id="raeume"></div>
+</nav>
+<figure id="karte" title="Anklicken, um dorthin zu gehen"><div><img alt="Grundriss" draggable="false"><i></i></div><figcaption></figcaption></figure>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="werkzeug">
+  <div class="gruppe" role="group" aria-label="Ansicht">
+    <button type="button" data-ansicht="gang" aria-pressed="true">Rundgang</button>
+    <button type="button" data-ansicht="alles" aria-pressed="false">Haus</button>
+    <button type="button" data-ansicht="OG" aria-pressed="false" title="Obergeschoss von oben">OG</button>
+    <button type="button" data-ansicht="EG" aria-pressed="false" title="Erdgeschoss von oben">EG</button>
+    <button type="button" data-ansicht="KG" aria-pressed="false" title="Keller von oben">KG</button>
+  </div>
+  <div class="gruppe" role="group" aria-label="Werkzeuge">
+    <button type="button" id="tour" aria-pressed="false">Führung</button>
+    <button type="button" id="stimmung" aria-pressed="false" title="Taste L">Abendlicht</button>
+    <button type="button" id="moebel" aria-pressed="true" title="Taste M">Möbel</button>
+    <button type="button" id="messen" aria-pressed="false">Messen</button>
+    <button type="button" id="vr" hidden>VR</button>
+    <button type="button" id="voll">Vollbild</button>
+    <button type="button" id="hilfeknopf">Hilfe</button>
+  </div>
+</div>
+<output id="mass" hidden></output>
+<div id="hinweis" role="status"></div>
+<dialog id="hilfe">
+  <h2>Bedienung</h2>
+  <dl>
+    <dt>Umsehen</dt><dd>Ziehen mit Maus oder Finger</dd>
+    <dt class="d3">Gehen</dt><dd class="d3">Auf den Boden klicken oder tippen<span class="taste">, oder W A S D bzw. Pfeiltasten, mit Umschalt schneller</span></dd>
+    <dt class="d3">Stockwerk wechseln</dt><dd class="d3">Auf die Stiege klicken oder in der Liste einen Raum wählen</dd>
+    <dt class="d3">Türen</dt><dd class="d3">Öffnen sich, wenn man näher kommt</dd>
+    <dt class="taste">Zoom</dt><dd class="taste">Mausrad</dd>
+    <dt class="d3">Messen</dt><dd class="d3">„Messen“ einschalten und zwei Punkte anklicken</dd>
+    <dt>Tag / Abend</dt><dd>Schaltfläche „Abendlicht“<span class="taste"> oder Taste L</span></dd>
+    <dt class="d2">Weitergehen</dt><dd class="d2">Auf einen weißen Punkt tippen oder in der Liste einen Raum wählen</dd>
+    <dt class="d3">Ohne Möbel</dt><dd class="d3">Schaltfläche „Möbel“<span class="taste"> oder Taste M</span></dd>
+  </dl>
+  <p id="fassung"></p>
+  <div class="knoepfe"><button type="button" class="zu">Schließen</button><button type="button" id="dreid" hidden>3D noch einmal versuchen</button></div>
+</dialog>
+<main id="start">
+  <div>
+    <h1>KOMBI 140</h1>
+    <p>EG 05 und OG 04 mit Satteldach, Keller, Balkon, Pool und Gartensauna. Möbliert zum Durchgehen.</p>
+    <div class="knoepfe">
+    <button type="button" id="los" disabled>Wird geladen …</button>
+    <button type="button" id="vrstart" hidden>In VR ansehen</button>
+    <button type="button" id="einfach" hidden>360°-Bilder statt 3D</button>
+    </div>
+    <div id="ladebalken"><i id="balken"></i></div>
+    <p id="ladetext" role="status"></p>
+    <p id="vrinfo" hidden>VR ist auf dieser Seite gesperrt. Am PC „vr_starten.py“ aufrufen und die angezeigte Adresse hier in der Brille öffnen.</p>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
