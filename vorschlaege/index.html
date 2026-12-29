@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Haus aussuchen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="kopf">
+  <h1>Haus aussuchen</h1>
+  <p>Vier Dinge sind noch offen. Schaut alles in Ruhe durch, merkt euch Favoriten und wählt am Ende je eine Variante aus.</p>
+  <div id="stand"></div>
+</header>
+<nav id="leiste" aria-label="Bereiche"></nav>
+<div id="link" hidden><p>In diesem Link steckt eine Auswahl.</p><button type="button" class="haupt" id="linkja">Übernehmen</button><button type="button" id="linknein">Eigene behalten</button></div>
+<main>
+  <section id="pakete">
+    <h2>Drei Pakete, die zusammenpassen</h2>
+    <p>Ein schneller Einstieg. Ihr könnt danach jeden Punkt einzeln ändern.</p>
+    <div class="reihe" id="paketliste"></div>
+  </section>
+  <div id="themen"></div>
+  <section id="ideen">
+    <h2>Noch vier kurze Fragen</h2>
+    <div class="paar">
+      <figure><img loading="lazy" src="bilder/sonst/garten_jetzt.webp" alt="Gartenseite ohne die drei Ideen"><figcaption>Ohne die Ideen</figcaption></figure>
+      <figure><img loading="lazy" src="bilder/sonst/garten_neu.webp" alt="Gartenseite mit Holzfeld, Holzdecke und Hausbaum"><figcaption>Mit allen drei Ideen für den Garten</figcaption></figure>
+    </div>
+    <div id="fragen"></div>
+  </section>
+  <section id="fertig">
+    <h2>Das ist schon entschieden</h2>
+    <div class="reihe" id="fertigliste"></div>
+  </section>
+  <section id="ergebnis">
+    <h2>Eure Auswahl</h2>
+    <div id="liste"></div>
+    <label for="notiz">Notizen, Wünsche, Kombinationen</label>
+    <textarea id="notiz" rows="4" placeholder="Zum Beispiel: Eingang 16, aber mit dunklerem Holz"></textarea>
+    <div class="knoepfe"><button type="button" class="haupt" id="text">Als Text kopieren</button><button type="button" id="teilen">Link mit Auswahl teilen</button><button type="button" id="leeren">Alles zurücksetzen</button></div>
+    <p class="leise">Die Auswahl wird nur auf diesem Gerät gespeichert. Mit dem Link seht ihr sie auch auf einem anderen.</p>
+  </section>
+</main>
+<footer><a href="../">Zum 3D-Rundgang</a><span>Der Rundgang zeigt noch den Stand ohne diese Varianten. Der Aufwand ist grob geschätzt und kein Angebot.</span></footer>
+<dialog id="gross"><img alt=""><div class="fuss"><b></b><span></span></div><button type="button" class="zurueck" aria-label="Vorherige">‹</button><button type="button" class="vor" aria-label="Nächste">›</button><button type="button" class="zu" aria-label="Schließen">×</button></dialog>
+<div id="meldung" role="status"></div>
+<script src="daten.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>
