@@ -10,6 +10,8 @@ button.haupt{background:var(--ziegel);border-color:var(--ziegel);color:#fff;font
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 8px;letter-spacing:-.005em}h3{font-size:22px;line-height:1.2;margin:0}
 p{margin:0;max-width:66ch}.leise{color:var(--leise);font-size:14px}
 #kopf,section,#link,footer{padding:0 max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+
+.hin{margin-top:14px}.hin a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--ziegel);color:#fff;font-weight:600;text-decoration:none}.hin a:hover{background:#8d3a17}
 #kopf{padding-top:clamp(24px,4vw,52px);padding-bottom:24px}
 section{padding-top:clamp(40px,5vw,72px)}
 #stand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}

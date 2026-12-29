@@ -1,14 +1,11 @@
 {
 const D=window.DATEN,$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],T=Object.fromEntries(D.map(d=>[d.k,d])),KEY='hausauswahl';
 const EINL={
- E:'Die Fassade rund um die Haustür. Nummer 0 ist der bisherige Vorschlag.',
- W:'Die Giebelseite zur Hecke. Wo jetzt die Seitentür ist, seht ihr überall ein Fenster, weil eure Küchenanordnung D dort die Spüle hat.',
+ E:'Die Fassade rund um die Haustür. Nummer 0 war der erste Vorschlag.',
+ W:'Die Giebelseite zur Hecke. Wo früher die Seitentür war, ist jetzt das Küchenfenster mit der Spüle davor.',
  D:'Eure Anordnung D mit dem Herd weiter oben, in 21 Stilen. Die Hochschränke bleiben immer hell.',
- T:'Die Wand hinter dem Fernseher im Wohnzimmer. Nummer 0 ist der jetzige Stand.'};
-const PAKETE=[
- {n:'Stein und dunkles Holz',t:'Der Terrassenstein zieht sich ums Haus und kommt im Wohnzimmer wieder.',w:{E:21,W:25,D:9,T:5}},
- {n:'Helles Holz und Licht',t:'Freundlich und modern, abends stimmungsvoll beleuchtet.',w:{E:16,W:5,D:3,T:1}},
- {n:'Schlicht und grün',t:'Am wenigsten Aufwand: Putz bleibt, Eichentür und Pflanzen machen den Unterschied.',w:{E:33,W:18,D:4,T:3}}];
+ T:'Die Wand hinter dem Fernseher im Wohnzimmer. Nummer 0 war der Stand davor.'};
+const GEBAUT={w:{E:4,W:7,D:9,T:8},f:{holzfeld:'nein',untersicht:'ja',baum:'nein',module:'ja'}};      // steht so im Rundgang
 const FRAGEN=[
  ['holzfeld','Holzfeld zwischen den Balkontüren?','Lockert die große Putzfläche im Obergeschoss auf.'],
  ['untersicht','Unterseite des Balkons in Holz?','Macht den Essplatz auf der Terrasse gemütlicher.'],
@@ -19,17 +16,19 @@ const FERTIG=[
  ['putz','Putz in warmem Cremeweiß','Statt Reinweiß, am ganzen Haus'],
  ['licht','Lichtkonzept','Lichtlinien am Balkon, Streiflicht auf dem Stein, Strahler an den Bäumen'],
  ['sichtschutz','Sichtschutz für die Wärmepumpe','Holzlamellen. Den nötigen Abstand für die Luft muss der Installateur bestätigen.'],
- ['plan','Küche: Anordnung D','Rundum mit Theke, Herd weiter oben. Die Seitentür wird zum Fenster, das muss in den Plan.'],
+ ['plan','Küche: Anordnung D','Rundum mit Theke, Herd weiter oben. Die Seitentür ist jetzt ein Fenster, das muss noch in den Plan von Austrohaus.'],
  ['dusche','Dusche im oberen WC','1,20 × 0,97 m, dafür fällt der Hochschrank weg'],
- ['solar','Photovoltaik','Haus, Gartensauna und Carport, zusammen 37,35 kWp'],
+ ['solar','Photovoltaik','Haus, Gartensauna und Carport: 77 Module, zusammen 34,65 kWp'],
  ['batterie','Batterie mit 50 kWh','Eigener Raum im Keller']];
 // ---------------------------------------------------------------- Zustand
 const neu=()=>({w:{},m:Object.fromEntries(D.map(d=>[d.k,[]])),f:{},n:''});
-let Z=neu(),fremd=null;
+const gebaut=()=>({...neu(),w:{...GEBAUT.w},f:{...GEBAUT.f}});
+let Z=gebaut(),fremd=null;
 const gibt=(k,n)=>T[k].v.find(v=>v.n===n&&v.b.length);
 function pruefe(o){const z=neu();if(!o||typeof o!=='object')return z;for(const d of D){if(gibt(d.k,o.w?.[d.k]))z.w[d.k]=o.w[d.k];if(Array.isArray(o.m?.[d.k]))z.m[d.k]=[...new Set(o.m[d.k])].filter(n=>gibt(d.k,n))}for(const [f] of FRAGEN)if(['ja','nein'].includes(o.f?.[f]))z.f[f]=o.f[f];if(typeof o.n==='string')z.n=o.n.slice(0,3000);return z}
-try{Z=pruefe(JSON.parse(localStorage.getItem(KEY)))}catch{}
+try{const a=JSON.parse(localStorage.getItem(KEY));if(a)Z=pruefe(a)}catch{}
 const leer=z=>!Object.keys(z.w).length&&!Object.keys(z.f).length&&!z.n&&D.every(d=>!z.m[d.k].length);
+if(leer(Z))Z=gebaut();
 const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(Z))}catch{}};
 const kurz=z=>encodeURIComponent(JSON.stringify(z)),lies=()=>{const m=location.hash.match(/^#auswahl=(.+)$/);if(!m)return null;try{return pruefe(JSON.parse(decodeURIComponent(m[1])))}catch{return null}};
 // ---------------------------------------------------------------- Bausteine
@@ -59,11 +58,11 @@ function zeig(k,rolle){
  $('.an',s).replaceChildren(...d.an.filter(x=>v.b.includes(x[0])).map(x=>el('button',{type:'button',textContent:x[1],ariaPressed:String(x[0]===a),on:{click(){b.a=x[0];zeig(k)}}})));
  $('h3',s).textContent=name(k,v.n);$('.info p',s).replaceChildren(v.u,...(v.a?[' · ',el('span',{className:'aufwand',textContent:'Aufwand '+AUFW[v.a]})]:[]));
  const m=Z.m[k].includes(v.n),g=Z.w[k]===v.n,M=$('.merk',s),N=$('.nimm',s);M.textContent=m?'★ Gemerkt':'☆ Merken';M.ariaPressed=String(m);N.textContent=g?'✓ Gewählt':'Das nehmen wir';N.ariaPressed=String(g);
- const st=$('.status',s);st.textContent=Z.w[k]!==undefined?'Gewählt: '+name(k,Z.w[k]):'Noch offen';st.classList.toggle('ja',Z.w[k]!==undefined);
+ const st=$('.status',s);st.textContent=Z.w[k]===undefined?'Noch offen':(Z.w[k]===GEBAUT.w[k]?'Eingebaut: ':'Gewählt: ')+name(k,Z.w[k]);st.classList.toggle('ja',Z.w[k]!==undefined);
  for(const f of $$('.filter button',s)){const n=f.dataset.f,z=n==='Alle'?d.v.filter(v=>v.b.length).length:n==='Gemerkt'?Z.m[k].length:0;f.textContent=n==='Alle'?`Alle ${z}`:n==='Gemerkt'?`★ Gemerkt ${z||''}`:n;f.ariaPressed=String(b.f===n)}
  const L=sicht(k),box=$('.klein',s),alt=box.dataset.l,jetzt=L.map(v=>v.n).join();
  if(alt!==jetzt){box.dataset.l=jetzt;box.replaceChildren(...L.map(v=>el('button',{type:'button','data-n':v.n,on:{click(){b.n=v.n;zeig(k);const r=$('.bild',s).getBoundingClientRect();if(r.top<40||r.bottom>innerHeight+60)$('.wahl',s).scrollIntoView({block:'start'})}}},el('img',{loading:'lazy',src:pfad(k,v.n,'k'),alt:'',width:360,height:240}),el('span',{},el('b',{textContent:k+v.n}),v.t),el('div',{className:'marke'}))));if(!L.length)box.append(el('p',{className:'leer',textContent:'Noch nichts gemerkt. Tippt bei einer Variante auf „Merken“, dann seht ihr hier eure Favoriten nebeneinander.'}))}
- for(const e of $$('.klein button',s)){const n=+e.dataset.n,w=Z.w[k]===n;e.ariaCurrent=String(n===v.n);e.classList.toggle('dabei',w);$('.marke',e).replaceChildren(...[w&&el('i',{className:'g',textContent:'✓'}),Z.m[k].includes(n)&&el('i',{className:'s',textContent:'★'}),d.tipp.includes(n)&&el('i',{textContent:'Tipp'})].filter(Boolean));if(rolle&&n===v.n)box.scrollTo({left:e.offsetLeft-box.offsetLeft-box.clientWidth/2+e.clientWidth/2,top:e.offsetTop-box.offsetTop-box.clientHeight/2+e.clientHeight/2,behavior:'smooth'})}
+ for(const e of $$('.klein button',s)){const n=+e.dataset.n,w=Z.w[k]===n;e.ariaCurrent=String(n===v.n);e.classList.toggle('dabei',w);$('.marke',e).replaceChildren(...[GEBAUT.w[k]===n?el('i',{className:'g',textContent:'Eingebaut'}):w&&el('i',{className:'g',textContent:'✓'}),Z.m[k].includes(n)&&el('i',{className:'s',textContent:'★'}),d.tipp.includes(n)&&el('i',{textContent:'Tipp'})].filter(Boolean));if(rolle&&n===v.n)box.scrollTo({left:e.offsetLeft-box.offsetLeft-box.clientWidth/2+e.clientWidth/2,top:e.offsetTop-box.offsetTop-box.clientHeight/2+e.clientHeight/2,behavior:'smooth'})}
  const V=b.f==='Gemerkt'&&L.length>1?L:[];$('.vergleich',s).classList.toggle('hoch',k==='E'&&b.a!=='abend');$('.vergleich',s).replaceChildren(...V.map(v=>el('figure',{},el('img',{src:pfad(k,v.n,ansicht(k,v)),alt:v.t,on:{click(){b.n=v.n;zeig(k);grossThema(k)}}}),el('figcaption',{},el('b',{textContent:name(k,v.n)}),el('button',{type:'button',textContent:Z.w[k]===v.n?'✓ Gewählt':'Das nehmen wir',className:'nimm'+(Z.w[k]===v.n?' haupt':''),ariaPressed:String(Z.w[k]===v.n),on:{click:()=>nimm(k,v.n)}})))));
 }
 // ---------------------------------------------------------------- Grossansicht
@@ -72,8 +71,7 @@ function gross(src,t,u){$('img',G).src=src;$('img',G).alt=t;$('b',G).textContent
 function grossThema(k){gk=k;const v=gibt(k,B[k].n);gross(pfad(k,v.n,ansicht(k,v)),name(k,v.n),v.u)}
 const gg=r=>{if(gk){geh(gk,r);grossThema(gk)}};$('.zurueck',G).onclick=()=>gg(-1);$('.vor',G).onclick=()=>gg(1);$('.zu',G).onclick=()=>G.close();wische(G,gg);$('img',G).onclick=()=>G.close();
 addEventListener('keydown',e=>{if(e.target.closest('textarea,input'))return;const r=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!r)return;if(G.open)gg(r);else{const k=D.find(d=>{const q=$(`#${d.ordner} .bild`).getBoundingClientRect();return q.top<innerHeight*.6&&q.bottom>innerHeight*.3})?.k;if(k){geh(k,r);e.preventDefault()}}});
-// ---------------------------------------------------------------- Pakete, Fragen, Entschiedenes
-$('#paketliste').append(...PAKETE.filter(p=>D.every(d=>gibt(d.k,p.w[d.k]))).map(p=>el('div',{className:'paket'},el('div',{className:'vier'},...D.map(d=>el('button',{type:'button',ariaLabel:`${d.name}: ${name(d.k,p.w[d.k])} groß ansehen`,on:{click(){B[d.k].n=p.w[d.k];B[d.k].f='Alle';zeig(d.k);grossThema(d.k)}}},el('img',{loading:'lazy',alt:'',src:pfad(d.k,p.w[d.k],'k')})))),el('h3',{textContent:p.n}),el('p',{},p.t+' ',el('span',{className:'leise',textContent:D.map(d=>d.name+' '+d.k+p.w[d.k]).join(', ')})),el('button',{type:'button',textContent:'Paket übernehmen',on:{click(){const a=kopie();Object.assign(Z.w,p.w);for(const d of D)B[d.k].n=p.w[d.k];alles();melde(`Paket „${p.n}“ übernommen`,a)}}}))));
+// ---------------------------------------------------------------- Fragen, Entschiedenes
 $('#fragen').append(...FRAGEN.map(([f,t,u])=>el('div',{className:'frage','data-f':f},el('div',{},el('h3',{textContent:t}),el('p',{textContent:u})),el('div',{className:'antwort',role:'group',ariaLabel:t},...['ja','nein'].map(w=>el('button',{type:'button','data-w':w,textContent:w==='ja'?'Ja':'Nein',on:{click(){Z.f[f]===w?delete Z.f[f]:Z.f[f]=w;alles()}}}))))));
 $('#fertigliste').append(...FERTIG.map(([b,t,u])=>el('figure',{},el('img',{loading:'lazy',src:`bilder/sonst/${b}.webp`,alt:t,on:{click(){gk=null;gross(`bilder/sonst/${b}.webp`,t,u)}}}),el('figcaption',{},el('b',{textContent:t}),el('p',{textContent:u})))));
 $('#leiste').append(...[...D.map(d=>[d.ordner,d.name,d.k]),['ideen','Fragen'],['fertig','Entschieden'],['ergebnis','Eure Auswahl']].map(([h,t,k])=>el('a',{href:'#'+h,...(k?{'data-k':k}:{})},t)));
@@ -83,7 +81,7 @@ function alsText(){const o=['Unsere Auswahl'];for(const d of D){o.push(`${d.name
 async function kopiere(t,m){try{await navigator.clipboard.writeText(t);melde(m)}catch{const a=el('textarea',{value:t});document.body.append(a);a.select();const g=document.execCommand('copy');a.remove();melde(g?m:'Kopieren hat nicht geklappt')}}
 $('#text').onclick=()=>kopiere(alsText(),'Text kopiert');
 $('#teilen').onclick=async()=>{const u=location.href.split('#')[0]+'#auswahl='+kurz(Z);if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Unsere Auswahl',url:u});return}catch(e){if(e.name==='AbortError')return}}kopiere(u,'Link kopiert')};
-$('#leeren').onclick=()=>{if(leer(Z))return;const a=kopie();Z=neu();alles();melde('Auswahl zurückgesetzt',a)};
+$('#leeren').onclick=()=>{const a=kopie();Z=gebaut();for(const d of D)B[d.k].n=Z.w[d.k];alles();melde('Eingebauter Stand gewählt',a)};
 $('#notiz').oninput=e=>{Z.n=e.target.value;sichern()};
 function alles(){
  sichern();for(const d of D)zeig(d.k);if($('#notiz').value!==Z.n)$('#notiz').value=Z.n;
@@ -92,7 +90,7 @@ function alles(){
  for(const q of $$('.frage'))for(const b of $$('button',q))b.ariaPressed=String(Z.f[q.dataset.f]===b.dataset.w);
  $('#liste').replaceChildren(...D.map(d=>{const w=Z.w[d.k],m=Z.m[d.k].filter(n=>n!==w);return el('div',{className:'zeile'},w!==undefined?el('img',{src:pfad(d.k,w,'k'),alt:''}):el('div',{className:'offen'}),el('div',{},el('b',{textContent:d.name+': '}),w!==undefined?name(d.k,w):'noch offen',m.length?el('small',{textContent:'Auch gemerkt: '+m.map(n=>name(d.k,n)).join(', ')}):null),el('a',{href:'#'+d.ordner,textContent:w!==undefined?'Ändern':'Aussuchen'}))}),...FRAGEN.map(([f,t])=>el('div',{className:'zeile frz'},el('div',{className:'offen',hidden:true}),el('div',{style:'grid-column:1/3'},el('b',{textContent:t+' '}),Z.f[f]?Z.f[f]==='ja'?'Ja':'Nein':'noch offen'),el('a',{href:'#ideen',textContent:Z.f[f]?'Ändern':'Beantworten'}))));
 }
-function ausLink(){const z=lies();if(!z||leer(z)){return}if(leer(Z)||JSON.stringify(z)===JSON.stringify(Z)){Z=z;fertigLink()}else{fremd=z;$('#link').hidden=false}}
+function ausLink(){const z=lies();if(!z||leer(z)){return}if(leer(Z)||JSON.stringify(Z)===JSON.stringify(gebaut())||JSON.stringify(z)===JSON.stringify(Z)){Z=z;fertigLink()}else{fremd=z;$('#link').hidden=false}}
 function fertigLink(){fremd=null;$('#link').hidden=true;history.replaceState(null,'',location.pathname+location.search);for(const d of D)if(Z.w[d.k]!==undefined)B[d.k].n=Z.w[d.k];alles()}
 $('#linkja').onclick=()=>{const a=kopie();Z=fremd;fertigLink();melde('Auswahl aus dem Link übernommen',a)};$('#linknein').onclick=fertigLink;addEventListener('hashchange',ausLink);
 alles();ausLink();
