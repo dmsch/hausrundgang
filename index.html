@@ -15,6 +15,7 @@
 <header id="ort"><b></b><span></span></header>
 <button id="menue" type="button" aria-label="Räume anzeigen"><i></i></button>
 <nav id="leiste" aria-label="Räume">
+  <div id="haus" role="group" aria-label="Grundriss des Erdgeschosses"><button type="button" data-haus="eg05"><b>EG 05</b><small>Schleuse</small></button><button type="button" data-haus="eg04"><b>EG 04</b><small>Gästezimmer</small></button></div>
   <div id="geschosse" role="tablist" aria-label="Geschoss"></div>
   <div id="raeume"></div>
 </nav>
@@ -51,6 +52,7 @@
     <dt class="d3">Messen</dt><dd class="d3">„Messen“ einschalten und zwei Punkte anklicken</dd>
     <dt>Tag / Abend</dt><dd>Schaltfläche „Abendlicht“<span class="taste"> oder Taste L</span></dd>
     <dt class="d2">Weitergehen</dt><dd class="d2">Auf einen weißen Punkt tippen oder in der Liste einen Raum wählen</dd>
+    <dt>Grundriss wechseln</dt><dd>„EG 05“ oder „EG 04“ über der Raumliste<span class="taste">, oder Taste G</span>. Man bleibt im gleichen Raum</dd>
     <dt class="d3">Ohne Möbel</dt><dd class="d3">Schaltfläche „Möbel“<span class="taste"> oder Taste M</span></dd>
   </dl>
   <p id="fassung"></p>
@@ -59,7 +61,10 @@
 <main id="start">
   <div>
     <h1>KOMBI 140</h1>
-    <p>EG 05 und OG 04 mit Satteldach, Keller, Balkon, Pool, Gartensauna, Carport und Solardach. Möbliert zum Durchgehen.</p>
+    <p>Satteldach, Keller, Balkon, Pool, Gartensauna, Carport und Solardach. Möbliert zum Durchgehen, mit zwei Grundrissen für das Erdgeschoss.</p>
+    <div id="hauswahl" role="group" aria-label="Grundriss des Erdgeschosses"><button type="button" data-haus="eg05"><b>EG 05</b><small>mit Schleuse</small></button><button type="button" data-haus="eg04"><b>EG 04</b><small>mit Gästezimmer</small></button></div>
+    <p id="hausname"></p>
+    <a id="verweis" hidden>Beide Grundrisse vergleichen</a>
     <div class="knoepfe">
     <button type="button" id="los" disabled>Wird geladen …</button>
     <button type="button" id="vrstart" hidden>In VR ansehen</button>
